@@ -70,23 +70,23 @@ on:
           - nokia_xg-040g-mf-ubi
           - all
           
-     ignore_cache:
-       description: '忽略工具链缓存强制重编'
-       required: false
-       default: 'false'
-       type: choice
-       options:
-         - 'false'
-         - 'true'
+      ignore_cache:
+        description: '忽略工具链缓存强制重编'
+        required: false
+        default: 'false'
+        type: choice
+        options:
+          - 'false'
+          - 'true'
         
-     upload_release:
-       description: '固件发布到 Release（false 则只传 Artifact）'
-       required: false
-       default: 'true'
-       type: choice
-       options:
-         - 'true'
-         - 'false' 
+      upload_release:
+        description: '固件发布到 Release（false 则只传 Artifact）'
+        required: false
+        default: 'true'
+        type: choice
+        options:
+          - 'true'
+          - 'false' 
          
 # 最小权限：发布阶段需要 contents: write；清理阶段需要 actions: read/write
 permissions:
