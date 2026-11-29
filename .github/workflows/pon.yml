@@ -134,7 +134,7 @@ jobs:
     # =========================================================
     # 0. 解析机型 -> 自动校正 SoC，导出 device name
     # =========================================================
-    - name: Resolve device profile
+    - name: 解析机型 -> 自动校正 SoC，导出 device name
       id: resolve
       run: |
         PROFILE="${PROFILE}"
@@ -172,7 +172,7 @@ jobs:
     # =========================================================
     # 1. 释放空间 + 初始化编译环境
     # =========================================================
-    - name: Free disk space & init build environment
+    - name: 释放空间 + 初始化编译环境
       env:
         DEBIAN_FRONTEND: noninteractive
       run: |
@@ -241,7 +241,7 @@ jobs:
     # 平台无关：TCP_CONG_BBR1（net/ipv4，generic 层，对所有 SoC 生效）
     # SoC 特定：crypto（an7583 开 CE 硬件 AES，an7581 走 BS 软 AES）
     # =========================================================
-    - name: Patch kernel config (generic + SoC-specific)
+    - name: 调整内核配置文件 (generic + SoC-specific)
       if: env.soc == 'an7583'
       run: |
         cd "$BUILD_ROOT/openwrt"
@@ -334,7 +334,7 @@ jobs:
     # 2.6 AN7581 内核软 AES / EIP-93 配置注入
     # AN7581 无 ARMv8 CE，走 NEON 位切片 + generic；EIP-93 可选硬件路径
     # =========================================================
-    - name: Patch an7581 kernel crypto config
+    - name: AN7581 内核软 AES / EIP-93 配置注入
       if: env.source == 'pbs05/ponwrt' 
       run: |
         cd "$BUILD_ROOT/openwrt"
@@ -395,7 +395,7 @@ jobs:
     # =========================================================
     # 3. dl 下载缓存
     # =========================================================
-    - name: Cache dl directory
+    - name: dl 下载缓存
       if: env.USE_DL_CACHE == 'true'
       uses: actions/cache@v5
       continue-on-error: true
@@ -468,7 +468,7 @@ jobs:
     #     【唯一一次 defconfig】后续步骤不再调用，避免 .config 被重新展开、
     #     机型配置里显式写死的选择被静默剔除
     # =========================================================
-    - name: Generate toolchain cache key
+    - name: 生成工具链缓存 Key
       id: cache-key
       run: |
         cd "$BUILD_ROOT/openwrt"
@@ -523,7 +523,7 @@ jobs:
     #     报错 "Can't open dl/musl-1.2.6.tar.gz" 就是这一步缺失导致的：
     #     make toolchain/install 不会自动补下载，只会去解压 dl 里已有的包
     # =========================================================
-    - name: Download toolchain sources
+    - name: 下载工具链源码
       run: |
         cd "$BUILD_ROOT/openwrt"
 
@@ -561,7 +561,7 @@ jobs:
     # =========================================================
     # 10. 恢复工具链 —— 第一优先 actions/cache
     # =========================================================
-    - name: Restore toolchain from actions/cache
+    - name: 恢复工具链 —— 第一优先 actions/cache
       if: env.IGNORE_CACHE != 'true'
       uses: actions/cache/restore@v5
       id: cache-restore
@@ -574,7 +574,7 @@ jobs:
     # =========================================================
     # 11. 恢复工具链 —— 第二优先 Release 备份
     # =========================================================
-    - name: Restore toolchain from Release backup
+    - name: 恢复工具链 —— 第二优先 Release 备份
       if: env.IGNORE_CACHE != 'true' && steps.cache-restore.outputs.cache-hit != 'true'
       id: release-restore
       continue-on-error: true
@@ -610,7 +610,7 @@ jobs:
     # =========================================================
     # 12. 处理工具链
     # =========================================================
-    - name: Handle toolchain
+    - name: 处理工具链
       id: toolchain
       run: |
         cd "$BUILD_ROOT/openwrt"
@@ -659,7 +659,7 @@ jobs:
     #   故这里单独补装 tools/ccache，并在失败时自动关闭 ccache 继续编译，
     #   绝不因 ccache 让整次构建失败。
     # =========================================================
-    - name: Setup ccache (opt-in)
+    - name: ccache 补装（仅 USE_CCACHE=true 时执行）
       if: env.USE_CCACHE == 'true'
       run: |
         cd "$BUILD_ROOT/openwrt"
@@ -695,7 +695,7 @@ jobs:
     # =========================================================
     # 13. 保存工具链到 actions/cache
     # =========================================================
-    - name: Save toolchain to actions/cache
+    - name: 保存工具链到 actions/cache
       uses: actions/cache/save@v5
       if: steps.toolchain.outputs.need_save_cache == 'true'
       # 即使固件编译失败也要保住工具链，避免下次冷启动
@@ -709,7 +709,7 @@ jobs:
     # =========================================================
     # 14. 保存工具链到 Release 备份
     # =========================================================
-    - name: Save toolchain to Release backup
+    - name: 保存工具链到 Release 备份
       if: steps.toolchain.outputs.need_save_release == 'true'
       env:
         GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -738,7 +738,7 @@ jobs:
     # =========================================================
     # 15. ccache 缓存
     # =========================================================
-    - name: Cache ccache
+    - name: ccache 缓存
       if: env.USE_CCACHE == 'true' && env.BUILD_SCOPE != 'toolchain-only'
       uses: actions/cache@v5
       continue-on-error: true
@@ -751,7 +751,7 @@ jobs:
     # =========================================================
     # 17. 下载软件包（defconfig 已在步骤 9 执行，此处不再重复）
     # =========================================================
-    - name: Download packages
+    - name: 下载软件包（defconfig 已在步骤 9 执行，此处不再重复）
       id: package
       if: env.BUILD_SCOPE != 'toolchain-only'
       run: |
@@ -780,7 +780,7 @@ jobs:
     #     并发数按可用内存动态计算：每个 cc1 约 1.5-2G RSS，
     #     4 核 16G runner 上 -j8 易触发 OOM-killer 杀 cc1。
     # =========================================================
-    - name: Compile the firmware
+    - name: 编译固件
       id: compile
       if: env.BUILD_SCOPE != 'toolchain-only'
       run: |
@@ -809,14 +809,14 @@ jobs:
     # =========================================================
     # 19. 空间检查
     # =========================================================
-    - name: Check space usage
+    - name: 空间检查
       if: (!cancelled())
       run: df -hT
 
     # =========================================================
     # 20. 上传 bin 目录
     # =========================================================
-    - name: Upload bin directory
+    - name: 上传 bin 目录
       uses: actions/upload-artifact@v5
       if: steps.compile.outputs.status == 'success' && env.UPLOAD_BIN_DIR == 'true'
       with:
@@ -829,7 +829,7 @@ jobs:
     # =========================================================
     # 21. 整理并上传固件
     # =========================================================
-    - name: 整理固件文件
+    - name: 整理固件
       id: organize
       if: env.UPLOAD_FIRMWARE == 'true' && steps.compile.outputs.status == 'success'
       run: |
@@ -857,7 +857,7 @@ jobs:
     # 注意：release.txt 的代码围栏用 ~~~（GFM 波浪线围栏），
     # 不要改回三个反引号，否则会在聊天窗口/文档中截断代码块显示。
     # =========================================================
-    - name: Generate release tag
+    - name: 生成 Release 说明
       id: tag
       if: env.UPLOAD_RELEASE == 'true' && steps.compile.outputs.status == 'success'
       run: |
@@ -902,7 +902,7 @@ jobs:
     # action-gh-release 只能替换同名资产，改名后的旧文件会残留累积。
     # 删掉重建保证 Release 里永远只有本次产物；tag 相同，页面 URL 不变。
     # =========================================================
-    - name: Reset previous release (same tag, full overwrite)
+    - name: 全量覆盖旧 Release：同 tag 先删后建
       if: env.UPLOAD_RELEASE == 'true' && steps.tag.outputs.status == 'success'
       env:
         GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -915,7 +915,7 @@ jobs:
           echo "Release $TAG 不存在，将全新创建"
         fi
 
-    - name: Upload firmware to release
+    - name: 上传固件用于发布release
       uses: softprops/action-gh-release@v2
       if: steps.tag.outputs.status == 'success'
       env:
@@ -949,7 +949,7 @@ jobs:
     # 兜底：无论白名单怎么配，始终保留本次构建机型的 4 个变体 + toolchain-cache
     # 稳态下 Release 数量 = 白名单机型数 × 4 + toolchain-cache
     # =========================================================
-    - name: Delete old releases (keep whitelisted profiles + toolchain-cache)
+    - name: 清理旧记录 (keep whitelisted profiles + toolchain-cache)
       if: env.UPLOAD_RELEASE == 'true' && steps.tag.outputs.status == 'success'
       env:
         GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -992,7 +992,7 @@ jobs:
               fi
             done
 
-    - name: Delete workflow runs
+    - name: 删除工作流
       if: steps.compile.outputs.status == 'success'
       uses: Mattraks/delete-workflow-runs@v2
       with:
