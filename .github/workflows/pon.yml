@@ -2,25 +2,24 @@ name: ponwrt
 
 env:
   BUILD_ROOT: /workdir
-  BUILD_SCOPE: ${{ github.event.inputs.scope || 'firmware' }}
   SOURCE: ${{ github.event.inputs.source || 'fork' }}
-  REPO_URL: ${{github.event.inputs.URL}}
-  REPO_BRANCH: ${{github.event.inputs.branch}}
-  SOC: ${{ github.event.inputs.soc || 'an7581' }}
-  PROFILE: ${{ github.event.inputs.profile || 'fiberhome_hg5585f-ct' }}
-  CONFIG_FILE: configs/${{github.event.inputs.config_s}}
-  FEEDS_CONF: feeds.conf.default
-  FILES: files
-  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+  REPO_URL: ${{ github.event.inputs.source == 'pbs05/ponwrt' && 'https://github.com/pbs05/ponwrt' || 'https://github.com/ztb666ai/ponwrt' }}
+  FEEDS_CONF: ''
   DIY_P1_SH: diy1.sh
   DIY_P2_SH: diy2.sh
+  DIY_P3_SH: diy3.sh
   UPLOAD_BIN_DIR: false
   UPLOAD_FIRMWARE: true
   UPLOAD_RELEASE: ${{ github.event.inputs.upload_release || 'true' }}
   USE_DL_CACHE: true
   USE_CCACHE: false
-  IGNORE_CACHE: ${{ github.event.inputs.ignore_cache || 'false' }}
   TZ: Asia/Shanghai
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+  REPO_BRANCH: ${{ github.event.inputs.branch || 'master' }}
+  SOC: ${{ github.event.inputs.soc || 'an7581' }}
+  PROFILE: ${{ github.event.inputs.profile || 'fiberhome_hg5585f-ct' }}
+  BUILD_SCOPE: ${{ github.event.inputs.scope || 'firmware' }}
+  IGNORE_CACHE: ${{ github.event.inputs.ignore_cache || 'false' }}
   
 on:
   repository_dispatch:
@@ -35,20 +34,14 @@ on:
           - fork
           - pbs05/ponwrt
           
-      URL:
-        description: '源码：'
-        default: 'ponwrt'
-        required: true
-        type: choice
-        options: [ ponwrt, immortalwrt ]
-        
       branch:
-        description: '源码的分支'
-        default: 'master'
+        description: 'ponwrt 源码分支'
         required: true
+        default: 'master'
         type: choice
-        options: [ master, openwrt-24.10, openwrt-25.12 ]
-        
+        options:
+          - master
+          - pon
       soc:
         description: 'SoC 平台'
         required: true
@@ -57,7 +50,6 @@ on:
         options:
           - an7581
           - an7583
-          
       profile:
         description: '机型 profile (all=全机型编译)'
         required: true
@@ -78,40 +70,24 @@ on:
           - nokia_xg-040g-mf-ubi
           - all
           
-      scope:
-        description: '构建范围 (toolchain-only 仅预热工具链缓存)'
-        required: true
-        default: 'firmware'
-        type: choice
-        options:
-          - firmware
-          - toolchain-only
-          
-      ignore_cache:
-        description: '忽略工具链缓存强制重编'
-        required: false
-        default: 'false'
-        type: choice
-        options:
-          - 'false'
-          - 'true'
-          
-      config_s:
-        description: 'config配置文件'
-        default: 'hg5382a.config'
-        required: true
-        type: choice
-        options: [ an7581.config, an7583.config, hg5382a.config ]
+    ignore_cache:
+      description: '忽略工具链缓存强制重编'
+      required: false
+      default: 'false'
+      type: choice
+      options:
+        - 'false'
+        - 'true'
         
-      upload_release:
-        description: '固件发布到 Release（false 则只传 Artifact）'
-        required: false
-        default: 'true'
-        type: choice
-        options:
-          - 'true'
-          - 'false'
-          
+    upload_release:
+      description: '固件发布到 Release（false 则只传 Artifact）'
+      required: false
+      default: 'true'
+      type: choice
+      options:
+        - 'true'
+        - 'false' 
+         
 # 最小权限：发布阶段需要 contents: write；清理阶段需要 actions: read/write
 permissions:
   contents: write
@@ -167,6 +143,9 @@ jobs:
         echo "========================================"
         echo "SoC      : $SOC"
         echo "Profile  : $PROFILE"
+        echo "Source   : ${SOURCE} (${REPO_URL})"
+        echo "Branch   : ${REPO_BRANCH}"
+        echo "Scope    : ${BUILD_SCOPE}"
         echo "========================================"
 
     # =========================================================
