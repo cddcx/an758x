@@ -207,22 +207,17 @@ jobs:
         echo "磁盘空间:"; df -hT
         echo "内存/Swap:"; free -h
 
+    # =========================================================
+    # 2. 克隆源码
+    # =========================================================
     - name: 克隆源码
       run: |
         cd "$BUILD_ROOT"
         df -hT "$PWD"
-        # 设置编译源代码
-          if [[ "${{github.event.inputs.URL}}" == *"ponwrt"* ]]; then
-              REPO_URL="https://github.com/pbs05/ponwrt"
-          elif [[ "${{github.event.inputs.URL}}" == *"immortalwrt"* ]]; then
-              REPO_URL="https://github.com/immortalwrt/immortalwrt"
-          else
-              echo "源代码仓库的地址无法被识别或无法访问."
-              exit 1
-          fi
-        # 克隆源代码
-        git clone "$REPO_URL" -b "${{env.REPO_BRANCH}}" openwrt
+        git clone "$REPO_URL" -b "$REPO_BRANCH" --single-branch --depth=1 openwrt
         ln -sf "$BUILD_ROOT/openwrt" "$GITHUB_WORKSPACE/openwrt"
+
+        cd openwrt && echo "commit: $(git rev-parse --short HEAD)"
 
     # =========================================================
     # 2.5 内核 config 注入（平台无关符号 + SoC 特定块）
