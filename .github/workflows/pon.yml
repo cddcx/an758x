@@ -70,6 +70,15 @@ on:
           - nokia_xg-040g-mf-ubi
           - all
           
+      scope:
+        description: '构建范围 (toolchain-only 仅预热工具链缓存)'
+        required: true
+        default: 'firmware'
+        type: choice
+        options:
+          - firmware
+          - toolchain-only
+          
       ignore_cache:
         description: '忽略工具链缓存强制重编'
         required: false
