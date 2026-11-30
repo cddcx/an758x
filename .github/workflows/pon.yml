@@ -106,9 +106,9 @@ jobs:
   build:
     runs-on: ubuntu-24.04
 
-    name: 编译${{github.event.inputs.URL}}
+    name: 编译${{github.event.inputs.source}}
     env:
-      REPO_URL: ${{github.event.inputs.URL}}
+      REPO_URL: ${{github.event.inputs.source}}
       REPO_BRANCH: ${{github.event.inputs.branch}}
       SOC: ${{ github.event.inputs.soc || 'an7581' }}
 
