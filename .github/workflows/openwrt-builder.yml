@@ -23,6 +23,7 @@ env:
   CONFIG_FILE: .config
   DIY_P1_SH: diy1.sh
   DIY_P2_SH: diy2.sh
+  DIY_P3_SH: scripts/customize.sh
   UPLOAD_BIN_DIR: false
   UPLOAD_FIRMWARE: true
   UPLOAD_RELEASE: true
@@ -77,11 +78,11 @@ jobs:
     - name: Install feeds
       run: cd openwrt && ./scripts/feeds install -a
 
-    - name: Load custom configuration
+    - name: diy3
       run: |
-        chmod +x $GITHUB_WORKSPACE/scripts/customize.sh
+        chmod +x $DIY_P3_SH
         cd openwrt
-        $GITHUB_WORKSPACE/scripts/customize.sh
+        $GITHUB_WORKSPACE/$DIY_P3_SH
         
     - name: Load custom configuration
       run: |
