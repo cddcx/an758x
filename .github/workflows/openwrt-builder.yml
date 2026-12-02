@@ -79,9 +79,9 @@ jobs:
 
     - name: diy3
       run: |
-        chmod +x $DIY_P3_SH
+        chmod +x $GITHUB_WORKSPACE/openwrt/scripts/customize.sh
         cd openwrt
-        $GITHUB_WORKSPACE/$DIY_P3_SH
+        $GITHUB_WORKSPACE/openwrt/scripts/customize.sh
         
     - name: Load custom configuration
       run: |
