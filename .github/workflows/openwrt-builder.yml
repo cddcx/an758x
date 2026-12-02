@@ -79,6 +79,12 @@ jobs:
 
     - name: Load custom configuration
       run: |
+        chmod +x $GITHUB_WORKSPACE/scripts/customize.sh
+        cd openwrt
+        $GITHUB_WORKSPACE/scripts/customize.sh
+        
+    - name: Load custom configuration
+      run: |
         [ -e files ] && mv files openwrt/files
         [ -e $CONFIG_FILE ] && mv $CONFIG_FILE openwrt/.config
         chmod +x $DIY_P2_SH
