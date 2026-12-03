@@ -24,11 +24,11 @@ on:
       Config:
         description: '选择配置文件'
         required: true
-        default: '.config'
+        default: 'hg5382a.config'
         type: choice
         options:
-          - '.config'
-          - 'xg-040g-mf-ubi.config'
+          - 'hg5382a.config'
+          - 'zn504xg-d.config'
           - 'xg-040g-mf-ubi-mini.config'
           - 'ponwrt/configs/an7581.config'
           - 'ponwrt/configs/an7583.config'
