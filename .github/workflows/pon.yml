@@ -76,7 +76,8 @@ jobs:
         set -euo pipefail
         sudo apt-get update -y
         sudo apt-get install -y \
-          bzip2 g++ gawk gcc git glibc-source libncurses-dev make
+          bzip2 g++ gawk gcc git glibc-source libncurses-dev make \
+        clang llvm llvm-strip file cargo-zigbuild bpf-linker zig Rust
         sudo apt-get -y autoremove --purge
         sudo apt-get -y clean
         sudo timedatectl set-timezone "$TZ"
