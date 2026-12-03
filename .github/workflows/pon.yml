@@ -97,17 +97,6 @@ jobs:
         # 4. 安装 cargo-zigbuild
         cargo install cargo-zigbuild
           
-        # 5. 安装 bpf-linker (预编译二进制，跳过源码编译)
-        BPF_LINKER_VERSION="0.13.0"
-        URL="https://github.com/aya-rs/bpf-linker/releases/download/v${BPF_LINKER_VERSION}/bpf-linker-aarch64-unknown-linux-musl.tar.zst"
-        echo "Downloading bpf-linker from: $URL"
-        curl -fsSL "$URL" -o bpf-linker.tar.zst
-        tar --zstd -xf bpf-linker.tar.zst
-        sudo mv bpf-linker /usr/local/bin/bpf-linker
-        sudo chmod +x /usr/local/bin/bpf-linker
-        bpf-linker --version
-        rm -f bpf-linker.tar.zst bpf-linker.tar
-          
         # 6. 其他清理和设置
         sudo apt-get -y autoremove --purge
         sudo apt-get -y clean
