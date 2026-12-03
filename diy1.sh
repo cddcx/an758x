@@ -40,7 +40,13 @@ merge_feed(){
 echo "开始 DIY1 配置……"
 echo "========================="
 
- ### 修改显示为hg5382a
+# 取消行首注释
+#sed -i 's/^#\(.*helloworld\)/\1/' feeds.conf.default
+
+# 注释掉所有包含某个字符串的行
+#sed -i '/PermitRootLogin/s/^/#/' sshd_config
+
+### 修改显示为hg5382a
 #sed -i 's/ponwrt/HG5382A/g' package/base-files/files/bin/config_generate
 
 echo "========================="
