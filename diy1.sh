@@ -44,7 +44,10 @@ echo "========================="
 #sed -i 's/^#\(.*helloworld\)/\1/' feeds.conf.default
 
 # 注释掉所有包含某个字符串的行
-#sed -i '/PermitRootLogin/s/^/#/' sshd_config
+#sed -i '/pon_userspace/s/^/#/' feeds.conf.default
+
+# ONU_CONFIG
+#echo "src-git onu_config https://github.com/naoki66/OpenWrt_ONU_CONFIG.git;main" >> "feeds.conf.default"
 
 ### 修改显示为hg5382a
 #sed -i 's/ponwrt/HG5382A/g' package/base-files/files/bin/config_generate
