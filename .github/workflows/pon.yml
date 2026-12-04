@@ -24,9 +24,10 @@ on:
       Config:
         description: '选择配置文件'
         required: true
-        default: 'hg5382a.config'
+        default: '.config'
         type: choice
         options:
+          - '.config'
           - 'hg5382a.config'
           - 'zn504xg-d.config'
           - 'xg-040g-mf-ubi-mini.config'
